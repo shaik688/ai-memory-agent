@@ -1,0 +1,336 @@
+﻿html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>RecallLayer — Offline Persistent Memory AI</title>
+
+<meta name="description" content="RecallLayer is an experimental local-first AI agent exploring persistent memory using Ollama, SQLite and semantic vector retrieval.">
+
+<meta name="theme-color" content="#0b0f17">
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #0b0f17;
+    color: #e6edf3;
+    line-height: 1.7;
+  }
+
+  .wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 65px 22px;
+  }
+
+  .tag {
+    color: #7ee787;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+  }
+
+  h1 {
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    line-height: 1.15;
+    margin: 18px 0 12px;
+    letter-spacing: -1.5px;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    margin-top: 0;
+  }
+
+  .subtitle {
+    color: #aab5c4;
+    font-size: 1.1rem;
+    max-width: 700px;
+  }
+
+  .highlight {
+    color: #7ee787;
+  }
+
+  .card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 14px;
+    padding: 25px;
+    margin: 22px 0;
+  }
+
+  ul {
+    padding-left: 22px;
+  }
+
+  li {
+    margin: 9px 0;
+    color: #c9d1d9;
+  }
+
+  a {
+    color: #58a6ff;
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+
+  code {
+    background: #21262d;
+    padding: 3px 7px;
+    border-radius: 5px;
+    color: #7ee787;
+    font-size: 0.9em;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 25px;
+  }
+
+  .button {
+    display: inline-block;
+    background: #238636;
+    color: white;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .button.secondary {
+    background: #21262d;
+    border: 1px solid #30363d;
+  }
+
+  .button:hover {
+    text-decoration: none;
+    opacity: 0.85;
+  }
+
+  .flow {
+    background: #0d1117;
+    padding: 15px;
+    border-radius: 9px;
+    border: 1px solid #30363d;
+    text-align: center;
+    color: #7ee787;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    background: #14291b;
+    color: #7ee787;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .muted {
+    color: #8b949e;
+    font-size: 0.9rem;
+  }
+
+  footer {
+    text-align: center;
+    color: #8b949e;
+    font-size: 0.85rem;
+    margin-top: 45px;
+    border-top: 1px solid #30363d;
+    padding-top: 22px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+  <span class="tag">AN OPEN-SOURCE AI/ML EXPERIMENT</span>
+
+  <h1>Recall<span class="highlight">Layer</span></h1>
+
+  <p class="subtitle">
+    Local AI. Memory that stays.
+    An experimental persistent-memory AI agent designed to
+    remember relevant user context across conversations
+    without relying on cloud AI APIs.
+  </p>
+
+  <span class="status">EXPERIMENTAL · ACTIVELY DEVELOPING</span>
+
+  <div class="buttons">
+    <a class="button"
+       href="https://github.com/SHAIK688/ai-memory-agent"
+       target="_blank"
+       rel="noopener noreferrer">
+       Explore GitHub →
+    </a>
+
+    <a class="button secondary"
+       href="https://x.com/Recall_LayerAI"
+       target="_blank"
+       rel="noopener noreferrer">
+       Follow Development →
+    </a>
+  </div>
+
+  <div class="card">
+    <h2>01 — The Problem</h2>
+
+    <p>
+      Most conventional AI chat experiences don't automatically
+      retain useful personal context between sessions.
+      Users often have to repeat information and explain
+      their preferences again.
+    </p>
+
+    <p>
+      <strong>RecallLayer explores a different approach:</strong>
+      an AI assistant with locally stored, persistent memory.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>02 — What It Does</h2>
+
+    <ul>
+      <li>Runs a local language model using Ollama.</li>
+
+      <li>Generates semantic embeddings using
+          <code>all-minilm</code>.</li>
+
+      <li>Stores selected memories in a local SQLite database.</li>
+
+      <li>Retrieves relevant memories using cosine similarity.</li>
+
+      <li>Uses retrieved context to improve future responses.</li>
+
+      <li>Provides a simple Streamlit chat interface
+          and memory management controls.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>03 — How It Works</h2>
+
+    <div class="flow">
+      User Input
+      <br>↓<br>
+      Local LLM
+      <br>↓<br>
+      Memory Embeddings
+      <br>↓<br>
+      SQLite Storage & Retrieval
+      <br>↓<br>
+      Relevant Context
+      <br>↓<br>
+      AI Response
+    </div>
+
+    <p class="muted">
+      Experimental architecture using local inference and
+      semantic memory retrieval.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>04 — Technology Stack</h2>
+
+    <ul>
+      <li><strong>Language:</strong> Python</li>
+      <li><strong>LLM:</strong> Llama 3.2 3B</li>
+      <li><strong>Inference:</strong> Ollama</li>
+      <li><strong>Embeddings:</strong> all-MiniLM</li>
+      <li><strong>Database:</strong> SQLite</li>
+      <li><strong>Interface:</strong> Streamlit</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>05 — Privacy & Local-First Design</h2>
+
+    <p>
+      The current prototype is designed to run locally.
+      Model inference, embedding generation and memory storage
+      use local components, without requiring a paid cloud AI API.
+    </p>
+
+    <p>
+      Users can enable or disable memory storage and clear
+      the local memory database through the application.
+    </p>
+
+    <p class="muted">
+      This is an experimental prototype, not a security-audited
+      privacy product. Users should protect their local database
+      and device.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>06 — Project & Community</h2>
+
+    <p>
+      <strong>GitHub:</strong>
+      <a href="https://github.com/SHAIK688/ai-memory-agent"
+         target="_blank"
+         rel="noopener noreferrer">
+        SHAIK688 / ai-memory-agent
+      </a>
+    </p>
+
+    <p>
+      <strong>X (Twitter):</strong>
+      <a href="https://x.com/Recall_LayerAI"
+         target="_blank"
+         rel="noopener noreferrer">
+        @RecallLayerAI
+      </a>
+    </p>
+
+    <p>
+      <strong>Developer:</strong> SHAIK688
+    </p>
+
+    <p>
+      <strong>Project Status:</strong>
+      Early-stage open-source experiment.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>07 — What's Next?</h2>
+
+    <ul>
+      <li>Improve semantic memory retrieval.</li>
+      <li>Introduce intelligent memory classification.</li>
+      <li>Support memory updates and deduplication.</li>
+      <li>Improve the user interface.</li>
+      <li>Test long-term memory reliability.</li>
+      <li>Welcome open-source contributors.</li>
+    </ul>
+  </div>
+
+  <footer>
+    <p>Built with curiosity, Python and open-source AI.</p>
+    <p>RecallLayer © 2026 · An independent AI/ML experiment.</p>
+  </footer>
+
+</div>
+</body>
+</html>
