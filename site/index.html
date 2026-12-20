@@ -1,336 +1,1199 @@
-﻿<html>
+﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>RecallLayer — Offline Persistent Memory AI</title>
+  <title>RecallLayer — AI With Persistent Memory</title>
 
-<meta name="description" content="RecallLayer is an experimental local-first AI agent exploring persistent memory using Ollama, SQLite and semantic vector retrieval.">
+  <meta name="description" content="Meet RecallLayer, an experimental AI assistant exploring persistent memory through semantic retrieval, local AI and cloud-powered intelligence.">
 
-<meta name="theme-color" content="#0b0f17">
+  <meta name="theme-color" content="#0c111b">
 
-<style>
-  * {
-    box-sizing: border-box;
-  }
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #0b0f17;
-    color: #e6edf3;
-    line-height: 1.7;
-  }
+  <style>
+    :root {
+      --bg: #0c111b;
+      --surface: #121a27;
+      --surface-light: #182333;
+      --border: #263347;
+      --text: #edf2f8;
+      --muted: #98a7ba;
+      --blue: #7ca9df;
+      --blue-light: #a8c8ef;
+      --green: #a4c8b0;
+      --max: 1120px;
+    }
 
-  .wrap {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 65px 22px;
-  }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-  .tag {
-    color: #7ee787;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-  }
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
 
-  h1 {
-    font-size: clamp(2.2rem, 6vw, 3.5rem);
-    line-height: 1.15;
-    margin: 18px 0 12px;
-    letter-spacing: -1.5px;
-  }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
 
-  h2 {
-    font-size: 1.25rem;
-    margin-top: 0;
-  }
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
 
-  .subtitle {
-    color: #aab5c4;
-    font-size: 1.1rem;
-    max-width: 700px;
-  }
+    button, a {
+      -webkit-tap-highlight-color: transparent;
+    }
 
-  .highlight {
-    color: #7ee787;
-  }
+    .container {
+      width: min(var(--max), calc(100% - 44px));
+      margin: auto;
+    }
 
-  .card {
-    background: #161b22;
-    border: 1px solid #30363d;
-    border-radius: 14px;
-    padding: 25px;
-    margin: 22px 0;
-  }
+    /* NAVIGATION */
 
-  ul {
-    padding-left: 22px;
-  }
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 17, 27, 0.91);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(120, 150, 190, 0.12);
+    }
 
-  li {
-    margin: 9px 0;
-    color: #c9d1d9;
-  }
+    .nav-inner {
+      max-width: var(--max);
+      margin: auto;
+      padding: 15px 22px;
+      min-height: 76px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
 
-  a {
-    color: #58a6ff;
-    text-decoration: none;
-  }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-family: "Manrope", sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.7px;
+    }
 
-  a:hover {
-    text-decoration: underline;
-  }
+    .brand-mark {
+      width: 39px;
+      height: 39px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #34465e;
+      border-radius: 11px;
+      background: #152132;
+    }
 
-  code {
-    background: #21262d;
-    padding: 3px 7px;
-    border-radius: 5px;
-    color: #7ee787;
-    font-size: 0.9em;
-  }
+    .brand-mark svg {
+      width: 27px;
+      height: 27px;
+    }
 
-  .buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 25px;
-  }
+    .brand span {
+      color: var(--blue-light);
+    }
 
-  .button {
-    display: inline-block;
-    background: #238636;
-    color: white;
-    padding: 11px 18px;
-    border-radius: 8px;
-    font-weight: 600;
-  }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 27px;
+      font-size: 13px;
+      color: var(--muted);
+    }
 
-  .button.secondary {
-    background: #21262d;
-    border: 1px solid #30363d;
-  }
+    .nav-links a:hover {
+      color: white;
+    }
 
-  .button:hover {
-    text-decoration: none;
-    opacity: 0.85;
-  }
+    .nav-cta {
+      padding: 9px 16px;
+      background: #dce9f8;
+      color: #152337 !important;
+      border-radius: 7px;
+      font-weight: 700;
+      transition: 0.2s ease;
+    }
 
-  .flow {
-    background: #0d1117;
-    padding: 15px;
-    border-radius: 9px;
-    border: 1px solid #30363d;
-    text-align: center;
-    color: #7ee787;
-    font-weight: 600;
-    overflow-wrap: anywhere;
-  }
+    .nav-cta:hover {
+      background: white;
+      transform: translateY(-2px);
+    }
 
-  .status {
-    display: inline-block;
-    padding: 5px 10px;
-    border-radius: 20px;
-    background: #14291b;
-    color: #7ee787;
-    font-size: 12px;
-    font-weight: 700;
-  }
+    /* BUTTONS */
 
-  .muted {
-    color: #8b949e;
-    font-size: 0.9rem;
-  }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 13px;
+      margin-top: 30px;
+    }
 
-  footer {
-    text-align: center;
-    color: #8b949e;
-    font-size: 0.85rem;
-    margin-top: 45px;
-    border-top: 1px solid #30363d;
-    padding-top: 22px;
-  }
-</style>
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 13px 21px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-3px);
+    }
+
+    .button-primary {
+      background: #dce9f8;
+      color: #172438;
+    }
+
+    .button-primary:hover {
+      background: white;
+    }
+
+    .button-secondary {
+      border: 1px solid #3a4a60;
+      color: #dce5f0;
+      background: rgba(255,255,255,0.02);
+    }
+
+    .button-secondary:hover {
+      background: var(--surface-light);
+    }
+
+    .arrow {
+      transition: transform 0.2s ease;
+    }
+
+    .button:hover .arrow {
+      transform: translateX(4px);
+    }
+
+    /* HERO */
+
+    .hero {
+      position: relative;
+      padding: 112px 0 105px;
+      border-bottom: 1px solid rgba(120,150,190,0.12);
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 650px;
+      height: 500px;
+      top: -230px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: radial-gradient(
+        ellipse,
+        rgba(83, 121, 170, 0.12),
+        transparent 70%
+      );
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      max-width: 790px;
+      margin: auto;
+      text-align: center;
+      animation: heroEnter 0.8s ease both;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--blue-light);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: var(--green);
+      border-radius: 50%;
+    }
+
+    .hero-logo {
+      width: 74px;
+      height: 74px;
+      margin: 30px auto 17px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #34465e;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #19283b, #111a28);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+    }
+
+    .hero-logo svg {
+      width: 51px;
+      height: 51px;
+    }
+
+    h1 {
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.13;
+      letter-spacing: -3.5px;
+      font-weight: 800;
+    }
+
+    h1 span {
+      color: var(--blue-light);
+    }
+
+    .hero-subtitle {
+      max-width: 650px;
+      margin: 20px auto 0;
+      color: var(--muted);
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.9;
+    }
+
+    .hero .buttons {
+      justify-content: center;
+    }
+
+    .hero-note {
+      margin-top: 23px;
+      color: #77869a;
+      font-size: 12px;
+    }
+
+    /* SHARED SECTIONS */
+
+    section.content-section {
+      padding: 88px 0;
+    }
+
+    .section-heading {
+      max-width: 650px;
+      margin-bottom: 38px;
+    }
+
+    .section-label {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.3;
+      letter-spacing: -1.2px;
+      margin-top: 10px;
+    }
+
+    .section-description {
+      color: var(--muted);
+      margin-top: 13px;
+      font-size: 15px;
+    }
+
+    /* PROBLEM */
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 27px;
+      transition: border-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: #506783;
+      transform: translateY(-4px);
+    }
+
+    .card-icon {
+      width: 43px;
+      height: 43px;
+      display: grid;
+      place-items: center;
+      background: #1d2a3b;
+      color: var(--blue-light);
+      border-radius: 10px;
+      margin-bottom: 19px;
+      font-size: 20px;
+    }
+
+    .card h3 {
+      font-family: "Manrope", sans-serif;
+      font-size: 18px;
+      margin-bottom: 9px;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* VERSIONS */
+
+    .versions {
+      background: #0f1622;
+      border-top: 1px solid rgba(120,150,190,0.1);
+      border-bottom: 1px solid rgba(120,150,190,0.1);
+    }
+
+    .version-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .version-card {
+      position: relative;
+      padding: 30px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .version-number {
+      color: #8daed3;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .version-card h3 {
+      font-family: "Manrope", sans-serif;
+      font-size: 23px;
+      margin: 13px 0 10px;
+    }
+
+    .version-card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .tech-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 21px;
+    }
+
+    .tech {
+      padding: 6px 10px;
+      background: #1d2a3b;
+      border: 1px solid #2d4058;
+      color: #c6d5e7;
+      font-size: 11px;
+      border-radius: 5px;
+    }
+
+    .version-card .button {
+      margin-top: 24px;
+    }
+
+    /* HOW IT WORKS */
+
+    .flow-list {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-top: 35px;
+    }
+
+    .flow-step {
+      position: relative;
+      padding: 21px 13px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .flow-step .number {
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .flow-step h3 {
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .flow-step p {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 5px;
+    }
+
+    /* FEATURES */
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .feature {
+      padding: 23px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+
+    .feature h3 {
+      font-size: 15px;
+      margin-bottom: 8px;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* PRIVACY */
+
+    .privacy-box {
+      padding: 34px;
+      background: #141e2b;
+      border: 1px solid #30435a;
+      border-radius: 14px;
+    }
+
+    .privacy-box h2 {
+      font-size: 25px;
+    }
+
+    .privacy-box p {
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* FINAL CTA */
+
+    .final-cta {
+      padding: 76px 22px;
+      text-align: center;
+      background: #121c2a;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .final-cta h2 {
+      max-width: 650px;
+      margin: auto;
+      font-size: clamp(28px, 4vw, 40px);
+    }
+
+    .final-cta p {
+      max-width: 550px;
+      margin: 14px auto 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .final-cta .buttons {
+      justify-content: center;
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 34px 0;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer-copy {
+      color: #7e8da1;
+      font-size: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .footer-links a:hover {
+      color: white;
+    }
+
+    /* SUBTLE ANIMATIONS */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes heroEnter {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 760px) {
+      .nav-links {
+        gap: 13px;
+      }
+
+      .nav-links .optional {
+        display: none;
+      }
+
+      .hero {
+        padding: 80px 0 75px;
+      }
+
+      .problem-grid,
+      .version-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-list {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .flow-step:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      section.content-section {
+        padding: 65px 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-inner {
+        padding: 12px 15px;
+      }
+
+      .brand {
+        font-size: 16px;
+      }
+
+      .brand-mark {
+        width: 35px;
+        height: 35px;
+      }
+
+      .nav-links {
+        font-size: 11px;
+        gap: 10px;
+      }
+
+      .nav-cta {
+        padding: 8px 10px;
+      }
+
+      .container {
+        width: calc(100% - 32px);
+      }
+
+      h1 {
+        letter-spacing: -2px;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .footer-inner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="wrap">
+<!-- NAVIGATION -->
 
-  <span class="tag">AN OPEN-SOURCE AI/ML EXPERIMENT</span>
+<header class="navbar">
+  <div class="nav-inner">
 
-  <h1>Recall<span class="highlight">Layer</span></h1>
+    <a class="brand" href="#home" aria-label="RecallLayer home">
 
-  <p class="subtitle">
-    Local AI. Memory that stays.
-    An experimental persistent-memory AI agent designed to
-    remember relevant user context across conversations
-    without relying on cloud AI APIs.
-  </p>
+      <div class="brand-mark">
+        <svg viewBox="0 0 48 48" fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 36V12H25C31 12 35 15 35 21C35 26 32 29 26 29H19"
+                stroke="#A8C8EF" stroke-width="3.2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 29L35 36"
+                stroke="#A8C8EF" stroke-width="3.2"
+                stroke-linecap="round"/>
+          <circle cx="35" cy="21" r="3" fill="#A8C8EF"/>
+          <circle cx="35" cy="36" r="3" fill="#A8C8EF"/>
+        </svg>
+      </div>
 
-  <span class="status">EXPERIMENTAL · ACTIVELY DEVELOPING</span>
-
-  <div class="buttons">
-    <a class="button"
-       href="https://github.com/SHAIK688/ai-memory-agent"
-       target="_blank"
-       rel="noopener noreferrer">
-       Explore GitHub →
+      Recall<span>Layer</span>
     </a>
 
-    <a class="button secondary"
-       href="https://x.com/Recall_LayerAI"
-       target="_blank"
-       rel="noopener noreferrer">
-       Follow Development →
-    </a>
+    <nav class="nav-links">
+      <a href="#about" class="optional">About</a>
+      <a href="#versions">Versions</a>
+      <a href="#technology" class="optional">Technology</a>
+      <a href="https://github.com/SHAIK688/ai-memory-agent"
+         target="_blank" rel="noopener noreferrer"
+         class="optional">GitHub</a>
+
+      <a href="https://ai-memory-agent-beta.streamlit.app/"
+         target="_blank" rel="noopener noreferrer"
+         class="nav-cta">Launch App ↗</a>
+    </nav>
+
   </div>
+</header>
 
-  <div class="card">
-    <h2>01 — The Problem</h2>
 
-    <p>
-      Most conventional AI chat experiences don't automatically
-      retain useful personal context between sessions.
-      Users often have to repeat information and explain
-      their preferences again.
-    </p>
+<main>
 
-    <p>
-      <strong>RecallLayer explores a different approach:</strong>
-      an AI assistant with locally stored, persistent memory.
-    </p>
+<!-- HERO -->
+
+<section class="hero" id="home">
+  <div class="container">
+
+    <div class="hero-content">
+
+      <div class="eyebrow">
+        An independent AI/ML project
+      </div>
+
+      <div class="hero-logo">
+        <svg viewBox="0 0 48 48" fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 36V12H25C31 12 35 15 35 21C35 26 32 29 26 29H19"
+                stroke="#A8C8EF" stroke-width="3.2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M19 29L35 36"
+                stroke="#A8C8EF" stroke-width="3.2"
+                stroke-linecap="round"/>
+          <circle cx="35" cy="21" r="3" fill="#A8C8EF"/>
+          <circle cx="35" cy="36" r="3" fill="#A8C8EF"/>
+        </svg>
+      </div>
+
+      <h1>Recall<span>Layer</span></h1>
+
+      <p class="hero-subtitle">
+        Local AI. Memory that stays.<br>
+        An experimental persistent-memory AI assistant
+        exploring how AI can remember useful context,
+        retrieve information and deliver more meaningful
+        conversations.
+      </p>
+
+      <div class="buttons">
+
+        <a class="button button-primary"
+           href="https://ai-memory-agent-beta.streamlit.app/"
+           target="_blank" rel="noopener noreferrer">
+          Try RecallLayer
+          <span class="arrow">→</span>
+        </a>
+
+        <a class="button button-secondary"
+           href="https://github.com/SHAIK688/ai-memory-agent"
+           target="_blank" rel="noopener noreferrer">
+          Explore GitHub
+          <span class="arrow">↗</span>
+        </a>
+
+      </div>
+
+      <p class="hero-note">
+        Experimental project · Open source · Actively developing
+      </p>
+
+    </div>
   </div>
+</section>
 
-  <div class="card">
-    <h2>02 — What It Does</h2>
 
-    <ul>
-      <li>Runs a local language model using Ollama.</li>
+<!-- PROBLEM -->
 
-      <li>Generates semantic embeddings using
-          <code>all-minilm</code>.</li>
+<section class="content-section" id="about">
+  <div class="container">
 
-      <li>Stores selected memories in a local SQLite database.</li>
+    <div class="section-heading reveal">
+      <div class="section-label">01 / The idea</div>
 
-      <li>Retrieves relevant memories using cosine similarity.</li>
+      <h2>AI should remember what matters.</h2>
 
-      <li>Uses retrieved context to improve future responses.</li>
-
-      <li>Provides a simple Streamlit chat interface
-          and memory management controls.</li>
-    </ul>
-  </div>
-
-  <div class="card">
-    <h2>03 — How It Works</h2>
-
-    <div class="flow">
-      User Input
-      <br>↓<br>
-      Local LLM
-      <br>↓<br>
-      Memory Embeddings
-      <br>↓<br>
-      SQLite Storage & Retrieval
-      <br>↓<br>
-      Relevant Context
-      <br>↓<br>
-      AI Response
+      <p class="section-description">
+        Conversations can contain useful information,
+        preferences and project details. But without
+        persistent memory, that context can disappear
+        between sessions.
+      </p>
     </div>
 
-    <p class="muted">
-      Experimental architecture using local inference and
-      semantic memory retrieval.
-    </p>
+    <div class="problem-grid">
+
+      <article class="card reveal">
+        <div class="card-icon">↻</div>
+        <h3>The problem</h3>
+        <p>
+          Users often repeat the same information,
+          preferences and background across different
+          AI conversations.
+        </p>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-icon">◈</div>
+        <h3>The approach</h3>
+        <p>
+          RecallLayer explores persistent memory using
+          embeddings, semantic retrieval and stored
+          context to make future responses more relevant.
+        </p>
+      </article>
+
+    </div>
   </div>
+</section>
 
-  <div class="card">
-    <h2>04 — Technology Stack</h2>
 
-    <ul>
-      <li><strong>Language:</strong> Python</li>
-      <li><strong>LLM:</strong> Llama 3.2 3B</li>
-      <li><strong>Inference:</strong> Ollama</li>
-      <li><strong>Embeddings:</strong> all-MiniLM</li>
-      <li><strong>Database:</strong> SQLite</li>
-      <li><strong>Interface:</strong> Streamlit</li>
-    </ul>
+<!-- TWO VERSIONS -->
+
+<section class="content-section versions" id="versions">
+  <div class="container">
+
+    <div class="section-heading reveal">
+      <div class="section-label">02 / Two implementations</div>
+
+      <h2>One idea. Two approaches.</h2>
+
+      <p class="section-description">
+        RecallLayer is being explored through both a
+        local-first architecture and a cloud-hosted
+        application.
+      </p>
+    </div>
+
+    <div class="version-grid">
+
+      <article class="version-card reveal">
+
+        <div class="version-number">VERSION 01 · LOCAL</div>
+
+        <h3>Local AI Prototype</h3>
+
+        <p>
+          The original local-first implementation.
+          It explores running language models and
+          storing memories directly on the user's device.
+        </p>
+
+        <div class="tech-list">
+          <span class="tech">Python</span>
+          <span class="tech">Ollama</span>
+          <span class="tech">Llama 3.2</span>
+          <span class="tech">SQLite</span>
+          <span class="tech">all-MiniLM</span>
+        </div>
+
+        <p style="margin-top:20px;font-size:12px;">
+          Designed for local inference and local memory storage.
+        </p>
+
+        <a class="button button-secondary"
+           href="https://github.com/SHAIK688/ai-memory-agent"
+           target="_blank" rel="noopener noreferrer">
+          View source code →
+        </a>
+
+      </article>
+
+
+      <article class="version-card reveal">
+
+        <div class="version-number">VERSION 02 · CLOUD</div>
+
+        <h3>Cloud AI Assistant</h3>
+
+        <p>
+          The currently deployed experimental application.
+          It uses Gemini for AI responses and embeddings,
+          with Supabase for authentication and persistent memory.
+        </p>
+
+        <div class="tech-list">
+          <span class="tech">Python</span>
+          <span class="tech">Gemini API</span>
+          <span class="tech">Supabase</span>
+          <span class="tech">Streamlit</span>
+          <span class="tech">Embeddings</span>
+        </div>
+
+        <p style="margin-top:20px;font-size:12px;">
+          Accessible online through a hosted application.
+        </p>
+
+        <a class="button button-primary"
+           href="https://ai-memory-agent-beta.streamlit.app/"
+           target="_blank" rel="noopener noreferrer">
+          Launch AI Assistant →
+        </a>
+
+      </article>
+
+    </div>
   </div>
+</section>
 
-  <div class="card">
-    <h2>05 — Privacy & Local-First Design</h2>
+
+<!-- HOW IT WORKS -->
+
+<section class="content-section" id="technology">
+  <div class="container">
+
+    <div class="section-heading reveal">
+      <div class="section-label">03 / Architecture</div>
+
+      <h2>How persistent memory works.</h2>
+
+      <p class="section-description">
+        A simplified view of the memory workflow.
+        The actual implementation differs between
+        the local and cloud versions.
+      </p>
+    </div>
+
+    <div class="flow-list">
+
+      <div class="flow-step reveal">
+        <div class="number">STEP 01</div>
+        <h3>User Input</h3>
+        <p>A new message enters the system.</p>
+      </div>
+
+      <div class="flow-step reveal">
+        <div class="number">STEP 02</div>
+        <h3>Embedding</h3>
+        <p>Text is represented as a vector.</p>
+      </div>
+
+      <div class="flow-step reveal">
+        <div class="number">STEP 03</div>
+        <h3>Memory Search</h3>
+        <p>Relevant stored context is retrieved.</p>
+      </div>
+
+      <div class="flow-step reveal">
+        <div class="number">STEP 04</div>
+        <h3>AI Processing</h3>
+        <p>Context is provided to the language model.</p>
+      </div>
+
+      <div class="flow-step reveal">
+        <div class="number">STEP 05</div>
+        <h3>Response</h3>
+        <p>The assistant generates an answer.</p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+
+<!-- FEATURES -->
+
+<section class="content-section">
+  <div class="container">
+
+    <div class="section-heading reveal">
+      <div class="section-label">04 / Core capabilities</div>
+
+      <h2>Built around memory, not just chat.</h2>
+
+      <p class="section-description">
+        The project explores several important parts
+        of building a persistent-memory assistant.
+      </p>
+    </div>
+
+    <div class="features-grid">
+
+      <article class="feature reveal">
+        <h3>Semantic Memory</h3>
+        <p>
+          Represent information as embeddings
+          to support similarity-based retrieval.
+        </p>
+      </article>
+
+      <article class="feature reveal">
+        <h3>Persistent Storage</h3>
+        <p>
+          Store memories beyond an individual
+          chat session.
+        </p>
+      </article>
+
+      <article class="feature reveal">
+        <h3>Context Retrieval</h3>
+        <p>
+          Retrieve potentially relevant information
+          before generating a response.
+        </p>
+      </article>
+
+      <article class="feature reveal">
+        <h3>AI Integration</h3>
+        <p>
+          Connect memory retrieval with
+          language model generation.
+        </p>
+      </article>
+
+      <article class="feature reveal">
+        <h3>Memory Management</h3>
+        <p>
+          Explore adding, viewing and deleting
+          stored memories.
+        </p>
+      </article>
+
+      <article class="feature reveal">
+        <h3>Open Development</h3>
+        <p>
+          An evolving experiment built with
+          accessible open-source technologies.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- PRIVACY -->
+
+<section class="content-section">
+  <div class="container">
+
+    <div class="privacy-box reveal">
+
+      <div class="section-label">05 / Privacy and transparency</div>
+
+      <h2>Understand where your data goes.</h2>
+
+      <p>
+        The local prototype is designed around local
+        inference and local storage. The deployed cloud
+        application is different: messages sent to it
+        may be processed by Google's Gemini API, while
+        saved memories are stored in Supabase.
+      </p>
+
+      <p>
+        The cloud application is experimental and has
+        not been presented as a security-audited product.
+        Avoid entering passwords, financial credentials
+        or other highly sensitive information.
+      </p>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- FINAL CTA -->
+
+<section class="final-cta">
+  <div class="container reveal">
+
+    <div class="section-label">06 / Try the project</div>
+
+    <h2>Give your AI a memory.</h2>
 
     <p>
-      The current prototype is designed to run locally.
-      Model inference, embedding generation and memory storage
-      use local components, without requiring a paid cloud AI API.
+      Explore the current RecallLayer application
+      or follow the development on GitHub.
     </p>
 
-    <p>
-      Users can enable or disable memory storage and clear
-      the local memory database through the application.
-    </p>
+    <div class="buttons">
 
-    <p class="muted">
-      This is an experimental prototype, not a security-audited
-      privacy product. Users should protect their local database
-      and device.
-    </p>
-  </div>
-
-  <div class="card">
-    <h2>06 — Project & Community</h2>
-
-    <p>
-      <strong>GitHub:</strong>
-      <a href="https://github.com/SHAIK688/ai-memory-agent"
-         target="_blank"
-         rel="noopener noreferrer">
-        SHAIK688 / ai-memory-agent
+      <a class="button button-primary"
+         href="https://ai-memory-agent-beta.streamlit.app/"
+         target="_blank" rel="noopener noreferrer">
+        Launch RecallLayer
+        <span class="arrow">→</span>
       </a>
-    </p>
 
-    <p>
-      <strong>X (Twitter):</strong>
-      <a href="https://x.com/Recall_LayerAI"
-         target="_blank"
-         rel="noopener noreferrer">
-        @RecallLayerAI
+      <a class="button button-secondary"
+         href="https://github.com/SHAIK688/ai-memory-agent"
+         target="_blank" rel="noopener noreferrer">
+        View GitHub
+        <span class="arrow">↗</span>
       </a>
-    </p>
 
-    <p>
-      <strong>Developer:</strong> SHAIK688
-    </p>
+    </div>
 
-    <p>
-      <strong>Project Status:</strong>
-      Early-stage open-source experiment.
-    </p>
   </div>
+</section>
 
-  <div class="card">
-    <h2>07 — What's Next?</h2>
+</main>
 
-    <ul>
-      <li>Improve semantic memory retrieval.</li>
-      <li>Introduce intelligent memory classification.</li>
-      <li>Support memory updates and deduplication.</li>
-      <li>Improve the user interface.</li>
-      <li>Test long-term memory reliability.</li>
-      <li>Welcome open-source contributors.</li>
-    </ul>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="container">
+
+    <div class="footer-inner">
+
+      <a class="brand" href="#home">
+        <div class="brand-mark">
+          <svg viewBox="0 0 48 48" fill="none"
+               xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 36V12H25C31 12 35 15 35 21C35 26 32 29 26 29H19"
+                  stroke="#A8C8EF" stroke-width="3.2"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M19 29L35 36"
+                  stroke="#A8C8EF" stroke-width="3.2"
+                  stroke-linecap="round"/>
+            <circle cx="35" cy="21" r="3" fill="#A8C8EF"/>
+            <circle cx="35" cy="36" r="3" fill="#A8C8EF"/>
+          </svg>
+        </div>
+        Recall<span>Layer</span>
+      </a>
+
+      <div class="footer-copy">
+        © 2026 RecallLayer · An independent AI/ML experiment.
+      </div>
+
+      <div class="footer-links">
+        <a href="https://github.com/SHAIK688/ai-memory-agent"
+           target="_blank" rel="noopener noreferrer">GitHub</a>
+
+        <a href="https://x.com/Recall_LayerAI"
+           target="_blank" rel="noopener noreferrer">X</a>
+
+        <a href="https://ai-memory-agent-beta.streamlit.app/"
+           target="_blank" rel="noopener noreferrer">Launch App</a>
+      </div>
+
+    </div>
+
   </div>
+</footer>
 
-  <footer>
-    <p>Built with curiosity, Python and open-source AI.</p>
-    <p>RecallLayer © 2026 · An independent AI/ML experiment.</p>
-  </footer>
 
-</div>
+<script>
+  // Reveal sections gently as the visitor scrolls.
+  const revealElements = document.querySelectorAll(".reveal");
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries, currentObserver) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -35px 0px"
+      }
+    );
+
+    revealElements.forEach(element => observer.observe(element));
+  } else {
+    revealElements.forEach(element => element.classList.add("visible"));
+  }
+</script>
+
 </body>
 </html>
