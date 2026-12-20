@@ -10,6 +10,4 @@ memory.db
 .env.*
 !.env.example
 battery-report.html
-if (-not (Select-String -Path .gitignore -Pattern '^battery-report\.html$' -Quiet)) {
-    Add-Content .gitignore "`nbattery-report.html"
-}
+
