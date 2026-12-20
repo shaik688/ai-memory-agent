@@ -138,6 +138,33 @@
       background: white;
       transform: translateY(-2px);
     }
+    .beta-notice {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 20px;
+      background: rgba(124, 169, 223, 0.07);
+      border-bottom: 1px solid rgba(124, 169, 223, 0.15);
+      color: #aab8ca;
+      font-size: 13px;
+      text-align: center;
+}
+
+   .beta-badge {
+   padding: 4px 9px;
+   border: 1px solid rgba(124, 169, 223, 0.35);
+   border-radius: 5px;
+   color: #a8c8ef;
+   font-size: 10px;
+   font-weight: 700;
+   letter-spacing: 1px;
+}
+
+.beta-notice strong {
+  color: #e5edf8;
+}
 
     /* BUTTONS */
 
@@ -710,6 +737,15 @@
           <circle cx="35" cy="36" r="3" fill="#A8C8EF"/>
         </svg>
       </div>
+<div class="beta-notice">
+  <span class="beta-badge">BETA</span>
+  <span>
+    <strong>Experimental Build</strong>
+    — RecallLayer is under active development.
+    Some features may change or behave unexpectedly.
+    Please avoid storing sensitive information.
+  </span>
+</div>
 
       Recall<span>Layer</span>
     </a>
