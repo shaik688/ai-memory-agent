@@ -1,0 +1,5 @@
+
+streamlit==1.68.0
+requests==2.34.2
+supabase>=2.10,<3
+google-genai>=1.0,<4
